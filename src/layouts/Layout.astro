@@ -24,6 +24,15 @@ const { title, description } = Astro.props;
   </body>
 </html>
 
+<script>
+  import Lenis from 'lenis';
+  import 'lenis/dist/lenis.css';
+
+  // Scroll diperlambat dan berhenti pelan. Lenis mati sendiri kalau reduced motion aktif.
+  // Terlalu berat atau terlalu ringan? wheelMultiplier untuk mouse, touchMultiplier untuk HP (1 = normal).
+  new Lenis({ autoRaf: true, lerp: 0.06, wheelMultiplier: 0.55, syncTouch: true, syncTouchLerp: 0.06, touchMultiplier: 0.8, touchInertiaExponent: 1.4, anchors: { duration: 2 } });
+</script>
+
 <style is:global>
   :root {
     --biru: #0b1f5e;
@@ -45,9 +54,6 @@ const { title, description } = Astro.props;
 
   .label { font: 400 1.25rem/1.2 var(--font-label); }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html { scroll-behavior: smooth; }
-  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
   }

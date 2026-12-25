@@ -91,7 +91,7 @@ const wajah = await getImage({ src: potret, width: 240, format: 'webp' });
     if (kini < langkah.length - 1) return buka(kini + 1);
     // Langkah terakhir: bawa cara bayar yang dipilih ke form WhatsApp.
     if (sudahPilih) document.querySelector<HTMLSelectElement>('#f-bayar')!.value = pilihan.find((p) => p.checked)!.value;
-    document.querySelector('#kontak')!.scrollIntoView();
+    document.querySelector<HTMLAnchorElement>('a[href="#kontak"]')!.click(); // lewat tautan supaya ikut scroll halus
   });
   pilihan.forEach((p, i) => p.addEventListener('change', () => bayar(i)));
   semua<HTMLInputElement>('[name="sim-warna"]').forEach((w) => w.addEventListener('change', () => tiga?.warna(w.value)));

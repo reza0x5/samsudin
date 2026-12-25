@@ -129,19 +129,6 @@ const peta = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
       <div class="simulasi"><Langkah /></div>
     </section>
 
-    <section class="putih faq" id="faq" aria-labelledby="j-faq">
-      <h2 id="j-faq">Yang sering ditanyakan.</h2>
-      <div>
-        {FAQ.map(([tanya, jawab, pesan], i) => (
-          <details open={i === 0}>
-            <summary>{tanya}</summary>
-            <p>{jawab}</p>
-            <a href={wa(pesan)}>Tanya lewat WhatsApp</a>
-          </details>
-        ))}
-      </div>
-    </section>
-
     <section class="kuning" id="kontak" aria-labelledby="j-kontak">
       <h2 class="siku" id="j-kontak">Mau motor yang mana?</h2>
       <div class="kontak">
@@ -176,11 +163,48 @@ const peta = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
         </Jendela>
       </div>
     </section>
+
+    <section class="biru faq" id="faq" aria-labelledby="j-faq">
+      <h2 id="j-faq">Yang sering ditanyakan.</h2>
+      <div>
+        {FAQ.map(([tanya, jawab, pesan], i) => (
+          <details open={i === 0}>
+            <summary>{tanya}</summary>
+            <p>{jawab}</p>
+            <a href={wa(pesan)}>Tanya lewat WhatsApp</a>
+          </details>
+        ))}
+      </div>
+    </section>
   </main>
 
-  <footer class="biru label">
-    <span>Samsudin, sales Yamaha di Permata Motor Jatibarang</span>
-    <a href={waUmum}>+62 852-2428-3075</a>
+  <footer class="biru">
+    <p class="label">Ada pertanyaan lain? Chat saja.</p>
+    <a class="nomor" href={waUmum} aria-label="Chat WhatsApp ke 0852-2428-3075">0852-2428-3075</a>
+    <div class="kaki">
+      <Jendela judul="Pak Samsudin" class="salam">
+        <div class="titik"><Image src={potret} alt="" widths={[360]} sizes="20rem" /></div>
+      </Jendela>
+      <div>
+        <h2 class="label">Dealer</h2>
+        <p><strong>Permata Motor Jatibarang</strong><br />{ALAMAT}</p>
+        <a href={peta}>Buka di Google Maps</a>
+      </div>
+      <div>
+        <h2 class="label">Jam buka</h2>
+        <p>08.00 sampai 17.00</p>
+        <h2 class="label">Cara bayar</h2>
+        <p>Cash, kredit, musiman</p>
+      </div>
+      <nav aria-label="Menu bawah">
+        <h2 class="label">Halaman</h2>
+        <a href="#motor">Motor</a>
+        <a href="#testimoni">Testimoni</a>
+        <a href="#proses">Proses beli</a>
+        <a href="#kontak">Kirim pesan</a>
+        <a href="#awal">Kembali ke atas</a>
+      </nav>
+    </div>
   </footer>
 </Layout>
 
@@ -208,14 +232,14 @@ const peta = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
   slider.addEventListener('input', () => pilih(+slider.value));
 
   let awal = null;
-  panggung.addEventListener('pointerdown', (e) => { awal = { x: e.clientX, i: +slider.value }; });
+  panggung.addEventListener('pointerdown', (e) => { awal = { x: e.clientX, y: e.clientY, i: +slider.value }; });
   panggung.addEventListener('pointermove', (e) => {
     const { left, width } = panggung.getBoundingClientRect();
     const akhir = MOTOR.length - 1;
     // Mouse: posisi kursor menentukan motor. Jari: dihitung dari titik sentuh, supaya tidak meloncat.
     const i = e.pointerType === 'mouse'
       ? Math.floor(((e.clientX - left) / width) * MOTOR.length)
-      : awal && awal.i - Math.round((e.clientX - awal.x) / 45);
+      : awal && Math.abs(e.clientX - awal.x) > Math.abs(e.clientY - awal.y) ? awal.i - Math.round((e.clientX - awal.x) / 45) : null; // geser tegak = scroll
     if (i === null) return;
     const aman = Math.min(akhir, Math.max(0, i));
     if (aman !== +slider.value) pilih(aman);
@@ -322,8 +346,20 @@ const peta = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
   address strong { font-size: 1.375rem; }
   address a { padding: 0.6rem 0; font-weight: 600; text-underline-offset: 0.25em; }
 
-  footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; padding: 1.5rem var(--tepi); }
-  footer a { padding: 0.6rem 0; }
+  footer { padding: 0 var(--tepi) clamp(1.5rem, 4vw, 3rem); }
+  footer > .label { padding-top: 1.5rem; border-top: 1px solid; }
+  .nomor { display: block; padding: 0.06em 0; margin: 0.25rem 0 clamp(1.5rem, 4vw, 3rem) -0.03em; color: var(--kuning); font-size: 12.4vw; font-weight: 600; line-height: 1; letter-spacing: -0.055em; white-space: nowrap; text-decoration: none; }
+  .nomor:hover { color: var(--putih); }
+  .kaki { display: grid; gap: 2rem; }
+  .kaki > div:not(.salam), .kaki nav { padding-left: 0.75rem; border-left: 1px solid; }
+  .kaki h2 { margin-bottom: 0.5rem; color: var(--kuning); letter-spacing: 0; }
+  .kaki p { max-width: 34ch; }
+  .kaki p + h2 { margin-top: 1.5rem; }
+  .kaki a { display: block; width: fit-content; padding: 0.45rem 0; font-weight: 600; text-underline-offset: 0.25em; }
+  .kaki nav a { text-decoration: none; }
+  .kaki nav a:hover { text-decoration: underline; }
+  .salam .titik { height: 13rem; }
+  .salam img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 
   /* Dua kolom hanya di layar mendatar; tablet tegak memakai susunan HP. */
   @media (min-width: 600px) and (orientation: landscape) {
@@ -345,5 +381,9 @@ const peta = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
     .serah { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .serah :global(.lebar) { grid-row: span 2; }
     .faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kaki { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1100px) {
+    .kaki { grid-template-columns: 1.2fr 1.4fr 1fr 1fr; }
   }
 </style>
