@@ -1,0 +1,161 @@
+---
+import { getImage } from 'astro:assets';
+import Jendela from './Jendela.astro';
+import potret from '../assets/samsudin.webp';
+
+const LANGKAH = [
+  ['Konsultasi', 'Ceritakan kebutuhan Anda lewat WhatsApp, atau datang ke dealer.'],
+  ['Pilih motor', 'Tentukan model dan warna yang cocok. Coba ganti warnanya.'],
+  ['Pilih cara bayar', 'Tekan salah satu untuk melihat penjelasannya.'],
+  ['Urus berkas', 'Saya beri tahu berkas apa saja yang perlu disiapkan.'],
+  ['Motor diantar', 'Motor baru diantar ke tempat Anda.'],
+];
+const WARNA = [['Biru', '#2350d8'], ['Merah', '#c8202f'], ['Hitam', '#23262f'], ['Putih', '#f4f5f8']];
+const BAYAR = [
+  ['cash', 'Cash', 'Dibayar lunas.'],
+  ['kredit', 'Kredit', 'Dibayar dengan cicilan.'],
+  ['musiman', 'Musiman', 'Dibayar tiap panen.'],
+];
+const wajah = await getImage({ src: potret, width: 240, format: 'webp' });
+---
+
+<Jendela judul="Simulasi beli motor">
+  <div class="sim" data-potret={wajah.src}>
+    <div class="adegan">
+      <canvas aria-hidden="true"></canvas>
+      <p class="label muat">Menyiapkan gambar 3D...</p>
+    </div>
+    <div class="panel">
+      <ol>
+        {LANGKAH.map(([judul, isi], i) => (
+          <li class:list={[i === 0 && 'aktif']}>
+            <h3><button type="button" class="ke" aria-expanded={i === 0 ? 'true' : 'false'}><span class="label" aria-hidden="true">{i + 1}</span>{judul}</button></h3>
+            <div class="rinci">
+              <p>{isi}</p>
+              {i === 1 && (
+                <fieldset>
+                  <legend class="label">Warna motor</legend>
+                  {WARNA.map(([nama, kode], n) => <label class="pil"><input type="radio" name="sim-warna" value={kode} checked={n === 0} autocomplete="off" /><i style={`background:${kode}`} aria-hidden="true"></i>{nama}</label>)}
+                </fieldset>
+              )}
+              {i === 2 && (
+                <fieldset>
+                  <legend class="label">Cara bayar</legend>
+                  {BAYAR.map(([nilai, nama, arti], n) => <label class="pil"><input type="radio" name="sim-bayar" value={nilai} data-arti={arti} checked={n === 0} autocomplete="off" />{nama}</label>)}
+                  <p class="arti" aria-live="polite">{BAYAR[0][2]}</p>
+                </fieldset>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div class="navigasi">
+        <button type="button" class="mundur" disabled>Kembali</button>
+        <button type="button" class="maju">Lanjut</button>
+      </div>
+    </div>
+  </div>
+</Jendela>
+
+<script>
+  const sim = document.querySelector<HTMLElement>('.sim')!;
+  const $ = <T extends HTMLElement>(s: string) => sim.querySelector<T>(s)!;
+  const semua = <T extends HTMLElement>(s: string) => [...sim.querySelectorAll<T>(s)];
+  const langkah = semua('li'), maju = $<HTMLButtonElement>('.maju'), mundur = $<HTMLButtonElement>('.mundur'), muat = $('.muat');
+  const pilihan = semua<HTMLInputElement>('[name="sim-bayar"]');
+  let kini = 0, sudahPilih = false;
+  let tiga: { langkah(i: number): void; warna(w: string): void; bayar(i: number): void } | undefined;
+  sim.classList.add('siap');
+
+  const buka = (i: number) => {
+    kini = i;
+    langkah.forEach((li, n) => {
+      li.classList.toggle('aktif', n === i);
+      li.querySelector('.ke')!.setAttribute('aria-expanded', String(n === i));
+    });
+    sim.dataset.langkah = String(i);
+    mundur.disabled = i === 0;
+    maju.textContent = i === langkah.length - 1 ? 'Isi form' : 'Lanjut';
+    tiga?.langkah(i);
+  };
+  const bayar = (i: number) => {
+    sudahPilih = true;
+    pilihan[i].checked = true;
+    $('.arti').textContent = pilihan[i].dataset.arti!;
+    tiga?.bayar(i);
+  };
+
+  langkah.forEach((li, i) => li.querySelector('.ke')!.addEventListener('click', () => buka(i)));
+  mundur.addEventListener('click', () => buka(kini - 1));
+  maju.addEventListener('click', () => {
+    if (kini < langkah.length - 1) return buka(kini + 1);
+    // Langkah terakhir: bawa cara bayar yang dipilih ke form WhatsApp.
+    if (sudahPilih) document.querySelector<HTMLSelectElement>('#f-bayar')!.value = pilihan.find((p) => p.checked)!.value;
+    document.querySelector('#kontak')!.scrollIntoView();
+  });
+  pilihan.forEach((p, i) => p.addEventListener('change', () => bayar(i)));
+  semua<HTMLInputElement>('[name="sim-warna"]').forEach((w) => w.addEventListener('change', () => tiga?.warna(w.value)));
+
+  // three.js baru diunduh saat bagian ini hampir terlihat.
+  const pantau = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return;
+    pantau.disconnect();
+    try {
+      const { mulai } = await import('./adegan.js');
+      tiga = await mulai($<HTMLCanvasElement>('canvas'), { potret: sim.dataset.potret!, tenang: matchMedia('(prefers-reduced-motion: reduce)').matches, onBayar: bayar });
+      tiga.warna($<HTMLInputElement>('[name="sim-warna"]:checked').value);
+      tiga.bayar(pilihan.findIndex((p) => p.checked));
+      tiga.langkah(kini);
+      muat.hidden = true;
+    } catch (salah) {
+      console.warn('Gambar 3D tidak bisa dimuat', salah);
+      muat.textContent = 'Gambar 3D tidak bisa tampil di perangkat ini. Langkahnya tetap bisa dibaca.';
+    }
+  }, { rootMargin: '600px' });
+  pantau.observe(sim);
+</script>
+
+<style>
+  .sim { display: grid; }
+  .adegan, .navigasi { display: none; }
+  .siap .adegan { display: block; position: relative; aspect-ratio: 1 / 0.86; border-bottom: 1px solid var(--biru); background: radial-gradient(rgb(11 31 94 / 0.22) 1px, transparent 1.2px) 0 0 / 8px 8px var(--latar, #cfdcfb); }
+  .siap[data-langkah='1'], .siap[data-langkah='3'] { --latar: var(--kuning); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .muat { position: absolute; inset: auto 1rem 1rem; }
+
+  /* Di HP gambar tetap menempel di atas selama langkahnya dibaca. */
+  @media (max-width: 899px) and (min-height: 600px) {
+    .siap .adegan { position: sticky; top: 0; z-index: 1; aspect-ratio: 1 / 0.8; }
+  }
+
+  .panel { display: flex; flex-direction: column; padding: 0.5rem 1rem 1rem; }
+  li { border-bottom: 1px solid; }
+  h3 { letter-spacing: -0.02em; }
+  .ke { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 3rem; padding: 0.5rem 0; border: 0; background: none; color: inherit; font: 600 1.25rem/1.2 var(--font-utama); letter-spacing: inherit; text-align: left; cursor: pointer; }
+  .ke .label { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border: 1.5px solid; }
+  .aktif .ke .label { background: var(--biru); color: var(--kuning); border-color: var(--biru); }
+  .ke:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .rinci { padding: 0 0 1rem 2.75rem; }
+  .siap li:not(.aktif) .rinci { display: none; }
+
+  fieldset { display: flex; flex-wrap: wrap; gap: 0.5rem; min-width: 0; margin: 0.75rem 0 0; padding: 0; border: 0; }
+  legend { padding: 0 0 0.35rem; }
+  .pil { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 0.85rem; border: 1.5px solid var(--biru); font-weight: 600; cursor: pointer; }
+  .pil input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .pil i { width: 1.1rem; height: 1.1rem; border: 1.5px solid var(--biru); }
+  .pil:has(:checked) { background: var(--kuning); }
+  .pil:has(:focus-visible) { outline: 3px solid var(--biru); outline-offset: 3px; }
+  .arti { flex-basis: 100%; }
+
+  .siap .navigasi { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; margin-top: auto; padding-top: 1rem; }
+  .navigasi button { min-height: 3.25rem; padding: 0.5rem 1.25rem; border: 1.5px solid var(--biru); border-radius: 0; background: var(--putih); color: var(--biru); font: 600 1.125rem/1.2 var(--font-utama); cursor: pointer; }
+  .navigasi .maju { background: var(--biru); color: var(--putih); }
+  .navigasi .maju:hover { background: var(--kuning); color: var(--biru); }
+  .navigasi button:disabled { opacity: 0.4; cursor: default; }
+
+  @media (min-width: 900px) {
+    .siap { grid-template-columns: minmax(0, 1.65fr) minmax(20rem, 1fr); }
+    .siap .adegan { aspect-ratio: auto; min-height: 38rem; border-bottom: 0; border-right: 1px solid var(--biru); }
+    .panel { padding: 1rem 1.5rem 1.5rem; }
+  }
+</style>

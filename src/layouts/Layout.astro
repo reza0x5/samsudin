@@ -1,23 +1,54 @@
+---
+import { Font } from 'astro:assets';
+
+const { title, description } = Astro.props;
+---
+
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b1f5e" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="id_ID" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Font cssVariable="--font-utama" preload />
+    <Font cssVariable="--font-label" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
 </html>
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
+<style is:global>
+  :root {
+    --biru: #0b1f5e;
+    --putih: #fff;
+    --kuning: #ffc629;
+    --tepi: clamp(1rem, 5vw, 6.25rem);
+    --jarak: clamp(4rem, 9vw, 8rem);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-padding-top: 4rem; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--biru); color: var(--biru); font: 400 1.125rem/1.5 var(--font-utama); }
+  h1, h2, h3, p, ol, figure, dl, dd { margin: 0; padding: 0; }
+  ol { list-style: none; }
+  h1, h2, h3 { font-weight: 600; letter-spacing: -0.035em; line-height: 0.98; text-wrap: balance; }
+  h2 { font-size: clamp(2.75rem, 9vw, 8rem); }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+  .label { font: 400 1.25rem/1.2 var(--font-label); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
 </style>

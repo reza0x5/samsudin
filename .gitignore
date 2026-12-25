@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# foto asli: masih memuat pelat, wajah, dan alamat pembeli
+foto/

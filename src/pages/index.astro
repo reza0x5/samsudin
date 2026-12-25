@@ -1,11 +1,349 @@
 ---
-import Welcome from '../components/Welcome.astro';
+import { Image } from 'astro:assets';
+import Jendela from '../components/Jendela.astro';
+import Langkah from '../components/Langkah.astro';
 import Layout from '../layouts/Layout.astro';
+import dealer from '../assets/dealer.webp';
+import potret from '../assets/samsudin.webp';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const NOMOR = '6285224283075';
+const wa = (pesan: string) => `https://wa.me/${NOMOR}?text=${encodeURIComponent(pesan)}`;
+const waUmum = wa('Halo Pak Samsudin, saya mau tanya soal motor Yamaha.');
+
+const berkas = import.meta.glob<{ default: ImageMetadata }>('../assets/{motor,serah}/*.webp', { eager: true });
+const gambar = (jalur: string) => berkas[`../assets/${jalur}.webp`].default;
+
+const MOTOR = [
+  ['nmax', 'NMAX', 'Matic besar'],
+  ['aerox-alpha', 'Aerox Alpha', 'Matic sporty'],
+  ['xmax', 'XMAX 250', 'Matic besar'],
+  ['grand-filano', 'Grand Filano', 'Matic bergaya klasik'],
+  ['fazzio', 'Fazzio', 'Matic bergaya klasik'],
+  ['gear-ultima', 'Gear Ultima', 'Matic harian'],
+  ['freego-125', 'FreeGo 125', 'Matic harian'],
+  ['mio-m3', 'Mio M3 125', 'Matic harian'],
+  ['mx-king-150', 'MX King 150', 'Motor bebek'],
+  ['wr155r', 'WR155R', 'Motor trail'],
+].map(([file, nama, jenis]) => ({ nama, jenis, foto: gambar(`motor/${file}`) }));
+
+const SERAH = [
+  { file: 'testi3', motor: 'Fazzio', alt: 'di dealer, di samping Yamaha Fazzio hitam', besar: true },
+  { file: 'testi7', motor: 'NMAX', alt: 'di samping Yamaha NMAX abu-abu gelap' },
+  { file: 'testi4', motor: 'Gear', alt: 'di samping Yamaha Gear putih biru' },
+  { file: 'testi', motor: 'NMAX', alt: 'di samping Yamaha NMAX hitam' },
+  { file: 'testi8', motor: 'WR155R', alt: 'di samping Yamaha WR155R yang masih terbungkus plastik' },
+  { file: 'testi6', motor: 'NMAX', alt: 'di samping Yamaha NMAX hitam di depan rumah' },
+  { file: 'testi5', motor: 'Grand Filano', alt: 'di samping Yamaha Grand Filano abu-abu' },
+  { file: 'testi10', motor: 'NMAX', alt: 'di samping Yamaha NMAX hitam di teras rumah', besar: true },
+  { file: 'testi2', motor: 'Fazzio', alt: 'di teras rumah, di samping Yamaha Fazzio hitam' },
+  { file: 'testi9', motor: 'Matic Yamaha', alt: 'di depan rumah, di samping motor matic Yamaha hitam' },
+];
+
+const FAQ = [
+  ['Apa syarat kredit motor?', 'Kirim pesan ke saya. Saya kirimkan daftar berkas yang perlu Anda siapkan.', 'Halo Pak Samsudin, apa saja syarat kredit motor?'],
+  ['Apa itu pembayaran musiman?', 'Musiman artinya motor dibayar tiap panen. Jadwal dan jumlahnya kita bicarakan langsung.', 'Halo Pak Samsudin, saya mau tanya soal pembayaran musiman.'],
+  ['Berapa lama prosesnya?', 'Tergantung motor dan cara bayar yang Anda pilih. Tanyakan dulu, nanti saya beri perkiraan waktunya.', 'Halo Pak Samsudin, berapa lama proses beli motor?'],
+];
+
+const ALAMAT = 'Jl. Siliwangi No. 65, Jatibarang Baru, Kec. Jatibarang, Kab. Indramayu 45273';
+const peta = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Yamaha Permata Jatibarang, ${ALAMAT}`)}`;
 ---
 
-<Layout>
-	<Welcome />
+<Layout
+  title="Samsudin, Sales Motor Yamaha di Jatibarang"
+  description="Beli motor Yamaha di Permata Motor Jatibarang bersama Pak Samsudin. Pengalaman 20+ tahun, 1000+ pembeli. Bisa cash, kredit, atau musiman."
+>
+  <header class="atas">
+    <a href="#awal">Samsudin</a>
+    <nav aria-label="Menu utama">
+      <a href="#motor">Motor</a>
+      <a href="#testimoni">Testimoni</a>
+      <a href="#proses">Proses</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="wa" href={waUmum}>WhatsApp</a>
+  </header>
+
+  <main>
+    <section class="biru awal" id="awal">
+      <h1>Samsudin</h1>
+      <div class="awal-isi">
+        <Jendela judul="Sales senior Yamaha" class="potret">
+          <div class="titik">
+            <Image src={potret} alt="Pak Samsudin, mengenakan kemeja putih dengan tangan terlipat" widths={[360, 640]} sizes="(min-width: 768px) 480px, 90vw" loading="eager" fetchpriority="high" />
+          </div>
+        </Jendela>
+        <div class="janji">
+          <p class="besar">Beli motor baru, saya bantu dari konsultasi sampai motor diantar.</p>
+          <a class="tombol" href={waUmum}>Chat Pak Samsudin</a>
+          <p class="label">Permata Motor Jatibarang</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="putih" aria-labelledby="j-pengalaman">
+      <h2 class="siku" id="j-pengalaman">Sudah lama dipercaya warga.</h2>
+      <dl class="angka">
+        <div><dt class="label">Pengalaman menjual motor</dt><dd><b>20+</b> tahun</dd></div>
+        <div><dt class="label">Sudah dilayani</dt><dd><b>1000+</b> pembeli</dd></div>
+      </dl>
+    </section>
+
+    <section class="kuning" id="motor" aria-labelledby="j-motor">
+      <h2 id="j-motor">Pilih motornya.</h2>
+      <Jendela judul="Pilihan motor Yamaha" class="galeri">
+        <div class="panggung titik">
+          {MOTOR.map((m, i) => (
+            <Image src={m.foto} alt={`Yamaha ${m.nama}`} class:list={['motor', i === 0 && 'aktif']} aria-hidden={i === 0 ? undefined : 'true'} widths={[360, 560]} sizes="(min-width: 768px) 560px, 90vw" draggable="false" />
+          ))}
+        </div>
+        <div class="kendali">
+          <div>
+            <p class="nama">{MOTOR[0].nama}</p>
+            <p class="jenis label">{MOTOR[0].jenis}</p>
+          </div>
+          <a class="tombol tanya" href={wa(`Halo Pak Samsudin, saya tertarik dengan Yamaha ${MOTOR[0].nama}. Mohon infonya.`)}>Tanya motor ini</a>
+          <label>
+            <span class="label">Geser untuk ganti motor</span>
+            <input type="range" min="0" max={MOTOR.length - 1} value="0" step="1" autocomplete="off" aria-valuetext={MOTOR[0].nama} />
+          </label>
+        </div>
+      </Jendela>
+      <p class="catatan">Foto motor dari situs resmi Yamaha Indonesia. Warna dan stok bisa berbeda, silakan tanyakan dulu.</p>
+    </section>
+
+    <section class="putih" id="testimoni" aria-labelledby="j-testimoni">
+      <h2 class="siku" id="j-testimoni">Motor sudah di tangan pembeli.</h2>
+      <div class="serah">
+        {SERAH.map((s) => (
+          <Jendela judul={s.motor} class:list={[s.besar && 'lebar']}>
+            <Image src={gambar(`serah/${s.file}`)} alt={`Pak Samsudin bersama pembeli ${s.alt}. Wajah pembeli disamarkan.`} widths={[240, 480, 800]} sizes={s.besar ? '(min-width: 768px) 45vw, 90vw' : '(min-width: 768px) 23vw, 45vw'} />
+          </Jendela>
+        ))}
+      </div>
+      <p class="catatan">Wajah pembeli dan pelat nomor disamarkan untuk menjaga privasi.</p>
+    </section>
+
+    <section class="biru" id="proses" aria-labelledby="j-proses">
+      <h2 id="j-proses">Lima langkah, motor sampai rumah.</h2>
+      <div class="simulasi"><Langkah /></div>
+    </section>
+
+    <section class="putih faq" id="faq" aria-labelledby="j-faq">
+      <h2 id="j-faq">Yang sering ditanyakan.</h2>
+      <div>
+        {FAQ.map(([tanya, jawab, pesan], i) => (
+          <details open={i === 0}>
+            <summary>{tanya}</summary>
+            <p>{jawab}</p>
+            <a href={wa(pesan)}>Tanya lewat WhatsApp</a>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="kuning" id="kontak" aria-labelledby="j-kontak">
+      <h2 class="siku" id="j-kontak">Mau motor yang mana?</h2>
+      <div class="kontak">
+        <Jendela judul="Kirim pesan">
+          <form action={`https://wa.me/${NOMOR}`} data-nomor={NOMOR}>
+            <label>Nama Anda<input id="f-nama" type="text" required maxlength="60" autocomplete="name" /></label>
+            <label>Motor yang diminati
+              <select id="f-motor">
+                <option value="">Belum tahu, mau tanya dulu</option>
+                {MOTOR.map((m) => <option>{m.nama}</option>)}
+              </select>
+            </label>
+            <label>Cara bayar
+              <select id="f-bayar">
+                <option value="">Belum tahu</option>
+                <option value="cash">Cash</option>
+                <option value="kredit">Kredit</option>
+                <option value="musiman">Musiman (bayar tiap panen)</option>
+              </select>
+            </label>
+            <button class="tombol">Kirim lewat WhatsApp</button>
+          </form>
+        </Jendela>
+        <Jendela judul="Datang ke dealer">
+          <Image src={dealer} alt="Tampak depan dealer Yamaha Permata Motor Jatibarang" widths={[360, 720, 1100]} sizes="(min-width: 768px) 45vw, 90vw" />
+          <address>
+            <strong>Permata Motor Jatibarang</strong>
+            <span>{ALAMAT}</span>
+            <span>Buka jam 08.00 sampai 17.00</span>
+            <a href={peta}>Buka di Google Maps</a>
+          </address>
+        </Jendela>
+      </div>
+    </section>
+  </main>
+
+  <footer class="biru label">
+    <span>Samsudin, sales Yamaha di Permata Motor Jatibarang</span>
+    <a href={waUmum}>+62 852-2428-3075</a>
+  </footer>
 </Layout>
+
+<script define:vars={{ MOTOR: MOTOR.map(({ nama, jenis }) => ({ nama, jenis })), NOMOR }}>
+  const $ = (s) => document.querySelector(s);
+  const wa = (pesan) => `https://wa.me/${NOMOR}?text=${encodeURIComponent(pesan)}`;
+
+  // Pilihan motor: gerakan kursor/jari dan slider mengatur angka yang sama.
+  const panggung = $('.panggung');
+  const slider = $('.kendali input');
+  const foto = [...document.querySelectorAll('.motor')];
+  const pilih = (i) => {
+    const { nama, jenis } = MOTOR[i];
+    foto.forEach((el, n) => {
+      el.classList.toggle('aktif', n === i);
+      el.classList.toggle('lewat', n < i);
+      n === i ? el.removeAttribute('aria-hidden') : el.setAttribute('aria-hidden', 'true');
+    });
+    slider.value = i;
+    slider.setAttribute('aria-valuetext', nama);
+    $('.nama').textContent = nama;
+    $('.jenis').textContent = jenis;
+    $('.tanya').href = wa(`Halo Pak Samsudin, saya tertarik dengan Yamaha ${nama}. Mohon infonya.`);
+  };
+  slider.addEventListener('input', () => pilih(+slider.value));
+
+  let awal = null;
+  panggung.addEventListener('pointerdown', (e) => { awal = { x: e.clientX, i: +slider.value }; });
+  panggung.addEventListener('pointermove', (e) => {
+    const { left, width } = panggung.getBoundingClientRect();
+    const akhir = MOTOR.length - 1;
+    // Mouse: posisi kursor menentukan motor. Jari: dihitung dari titik sentuh, supaya tidak meloncat.
+    const i = e.pointerType === 'mouse'
+      ? Math.floor(((e.clientX - left) / width) * MOTOR.length)
+      : awal && awal.i - Math.round((e.clientX - awal.x) / 45);
+    if (i === null) return;
+    const aman = Math.min(akhir, Math.max(0, i));
+    if (aman !== +slider.value) pilih(aman);
+  });
+
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nama = $('#f-nama').value.trim();
+    if (!nama) return $('#f-nama').focus();
+    const motor = $('#f-motor').value;
+    const bayar = $('#f-bayar').value;
+    // location.href, bukan window.open: tab baru sering diblokir browser bawaan Facebook.
+    location.href = wa([
+      `Halo Pak Samsudin, saya ${nama}.`,
+      motor ? `Saya tertarik dengan Yamaha ${motor}.` : 'Saya mau tanya dulu soal pilihan motor.',
+      bayar && `Rencana bayar: ${bayar}.`,
+      'Mohon infonya.',
+    ].filter(Boolean).join(' '));
+  });
+</script>
+
+<style>
+  section { padding: var(--jarak) var(--tepi); }
+  .biru { background: var(--biru); color: var(--putih); }
+  .putih { background: var(--putih); }
+  .kuning { background: var(--kuning); }
+  .titik { background: radial-gradient(rgb(11 31 94 / 0.35) 1px, transparent 1.2px) 0 0 / 8px 8px var(--kuning); }
+  .catatan { margin-top: 1rem; max-width: 60ch; font-size: 1rem; }
+
+  /* Siku tipis di empat sudut judul */
+  .siku {
+    --g: linear-gradient(currentColor 0 0);
+    padding: 1.5rem 1rem;
+    background:
+      var(--g) 0 0 / 12px 1px, var(--g) 0 0 / 1px 12px,
+      var(--g) 100% 0 / 12px 1px, var(--g) 100% 0 / 1px 12px,
+      var(--g) 0 100% / 12px 1px, var(--g) 0 100% / 1px 12px,
+      var(--g) 100% 100% / 12px 1px, var(--g) 100% 100% / 1px 12px;
+    background-repeat: no-repeat;
+  }
+
+  .tombol {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: 0.5rem 1.5rem;
+    border: 1.5px solid var(--biru); border-radius: 0; background: var(--biru); color: var(--putih);
+    font: 600 1.125rem/1.2 var(--font-utama); text-decoration: none; cursor: pointer; transition: background 0.15s, color 0.15s;
+  }
+  .tombol:hover { background: var(--kuning); color: var(--biru); }
+  .biru .tombol { background: var(--kuning); color: var(--biru); }
+  .biru .tombol:hover { background: var(--putih); }
+
+  .atas { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; height: 0; }
+  .atas a { display: inline-flex; align-items: center; height: 2.75rem; padding: 0 0.75rem; border: 1.5px solid var(--biru); background: var(--putih); color: var(--biru); font-weight: 600; text-decoration: none; outline-offset: -5px; }
+  .atas a:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+  .atas .wa { background: var(--kuning); }
+  .atas nav { display: none; gap: 4px; }
+
+  /* Hero selalu pas satu layar: nama selebar layar, foto mengisi sisa tinggi. */
+  .awal { display: grid; grid-template-rows: auto 1fr; gap: clamp(0.75rem, 2.5vh, 1.75rem); min-height: 100vh; min-height: 100svh; padding-top: 3.5rem; padding-bottom: clamp(1rem, 3.5vh, 2.5rem); }
+  h1 { margin-left: -0.027em; font-size: 22.3vw; font-size: min(22.3vw, 48svh); line-height: 0.86; letter-spacing: -0.055em; white-space: nowrap; }
+  .awal-isi { display: grid; grid-template-rows: 1fr auto; gap: clamp(0.75rem, 2.5vh, 1.5rem); }
+  .potret :global(.isi) { display: grid; }
+  .potret .titik { position: relative; min-height: 11rem; }
+  .potret img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+  .janji { display: grid; gap: clamp(0.75rem, 2vh, 1.25rem); align-content: end; }
+  .besar { font-size: clamp(1.5rem, 3.2vw, 2.75rem); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+
+  .angka { display: grid; gap: 2.5rem; margin-top: 3rem; }
+  .angka div { padding-left: 0.75rem; border-left: 1px solid; }
+  .angka dd { font-size: 1.5rem; }
+  .angka b { display: block; font-size: 28vw; font-weight: 600; line-height: 0.95; letter-spacing: -0.06em; }
+
+  .galeri { margin-top: 2rem; }
+  .panggung { display: grid; justify-items: center; overflow: hidden; padding: 1rem; touch-action: pan-y; cursor: ew-resize; user-select: none; }
+  .motor { grid-area: 1 / 1; width: min(100%, 40rem); opacity: 0; transform: translateX(12%); transition: opacity 0.35s ease-out, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); pointer-events: none; }
+  .lewat { transform: translateX(-12%); }
+  .aktif { opacity: 1; transform: none; }
+  .kendali { display: grid; gap: 1rem; padding: 1rem; border-top: 1px solid; }
+  .nama { font-size: clamp(2.5rem, 7vw, 5.5rem); font-weight: 600; letter-spacing: -0.045em; line-height: 1; }
+  .kendali label { display: grid; gap: 0.25rem; }
+  input[type='range'] { appearance: none; width: 100%; height: 2.75rem; margin: 0; background: linear-gradient(var(--biru) 0 0) center / 100% 1.5px no-repeat; cursor: ew-resize; }
+  input[type='range']::-webkit-slider-thumb { appearance: none; width: 2.25rem; height: 1.75rem; border: 1.5px solid var(--biru); border-radius: 0; background: var(--kuning); }
+  input[type='range']::-moz-range-thumb { width: 2.25rem; height: 1.75rem; border: 1.5px solid var(--biru); border-radius: 0; background: var(--kuning); box-sizing: border-box; }
+
+  .serah { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 2.5rem; }
+  .serah :global(.lebar) { grid-column: span 2; }
+  .serah img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; }
+
+  .simulasi { margin-top: 2.5rem; }
+
+  .faq { display: grid; gap: 2.5rem; }
+  .faq h2 { font-size: clamp(2.75rem, 6vw, 5.5rem); }
+  details { border-top: 1px solid; padding: 0.25rem 0; }
+  details:last-child { border-bottom: 1px solid; }
+  summary { padding: 1rem 0; font-size: 1.375rem; font-weight: 600; line-height: 1.25; cursor: pointer; }
+  details p { max-width: 55ch; }
+  details a { display: inline-block; padding: 0.75rem 0 1.25rem; font-weight: 600; text-underline-offset: 0.25em; }
+
+  .kontak { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
+  form { display: grid; gap: 1.25rem; align-content: start; height: 100%; padding: 1.25rem 1rem; }
+  form label { display: grid; gap: 0.4rem; font-weight: 600; }
+  form input, form select { width: 100%; min-height: 3.25rem; padding: 0.5rem 0.75rem; border: 1.5px solid var(--biru); border-radius: 0; background: var(--putih); color: var(--biru); font: 400 1.125rem var(--font-utama); }
+  .kontak img { width: 100%; border-bottom: 1px solid; }
+  address { display: grid; gap: 0.35rem; padding: 1rem; font-style: normal; }
+  address strong { font-size: 1.375rem; }
+  address a { padding: 0.6rem 0; font-weight: 600; text-underline-offset: 0.25em; }
+
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; padding: 1.5rem var(--tepi); }
+  footer a { padding: 0.6rem 0; }
+
+  /* Dua kolom hanya di layar mendatar; tablet tegak memakai susunan HP. */
+  @media (min-width: 600px) and (orientation: landscape) {
+    .awal-isi { grid-template: 1fr / repeat(2, minmax(0, 1fr)); gap: 2rem; }
+    .janji { padding-left: 0.75rem; border-left: 1px solid; }
+    .janji .tombol { justify-self: start; }
+  }
+  /* HP dimiringkan */
+  @media (max-height: 480px) and (orientation: landscape) {
+    h1 { font-size: 30svh; }
+    .potret .titik { min-height: 8rem; }
+  }
+  @media (min-width: 768px) {
+    .atas nav { display: flex; }
+    .angka b { font-size: min(15vw, 17rem); }
+    .angka, .kontak { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kendali { grid-template-columns: 1fr auto; align-items: end; }
+    .kendali label { grid-column: 1 / -1; }
+    .serah { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .serah :global(.lebar) { grid-row: span 2; }
+    .faq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
